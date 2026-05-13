@@ -1,0 +1,65 @@
+# Pre-commit hooks. Toggle blocks by language by commenting out.
+# Install: `pre-commit install`
+# Run on all files: `pre-commit run --all-files`
+
+repos:
+  # ---------- generic ----------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  # ---------- Go ---------- (comment out on TS-only projects)
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v2.11.2
+    hooks:
+      - id: golangci-lint
+        args: [--config=.golangci.yml]
+        pass_filenames: false
+
+  - repo: https://github.com/tekwizely/pre-commit-golang
+    rev: v1.0.0-rc.1
+    hooks:
+      - id: go-mod-tidy
+      - id: go-build-mod
+      - id: go-vet-mod
+
+  - repo: local
+    hooks:
+      - id: govulncheck
+        name: govulncheck
+        entry: bash -c 'command -v govulncheck >/dev/null || go install golang.org/x/vuln/cmd/govulncheck@latest; govulncheck ./...'
+        language: system
+        pass_filenames: false
+        files: '\.go$'
+      - id: gosec
+        name: gosec
+        entry: bash -c 'command -v gosec >/dev/null || go install github.com/securego/gosec/v2/cmd/gosec@latest; gosec -no-fail ./...'
+        language: system
+        pass_filenames: false
+        files: '\.go$'
+
+  # ---------- TS / JS ---------- (comment out on Go-only projects)
+  - repo: local
+    hooks:
+      - id: oxlint
+        name: oxlint
+        entry: bunx oxlint
+        language: system
+        files: '\.(ts|tsx|js|jsx|mjs)$'
+      - id: oxfmt
+        name: oxfmt
+        entry: bunx oxfmt
+        language: system
+        files: '\.(ts|tsx|js|jsx|mjs|json)$'
+      # bun test + bun build run in ci-ts.yml. Pre-commit stays fast.

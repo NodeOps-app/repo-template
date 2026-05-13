@@ -1,0 +1,43 @@
+---
+version: 2
+updates:
+  # GitHub Actions versions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+    target-branch: main
+    labels:
+      - dependencies
+      - github-actions
+
+  # Go modules — delete this block on TS-only projects
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: daily
+    target-branch: main
+    labels:
+      - dependencies
+      - go
+
+  # npm (Bun reads package.json so this still applies) — delete on Go-only projects
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+    target-branch: main
+    labels:
+      - dependencies
+      - js
+
+  # Docker base image bumps — delete if no Dockerfile
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
+    target-branch: main
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - docker

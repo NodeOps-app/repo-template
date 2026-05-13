@@ -1,0 +1,115 @@
+name: oc-dependabot
+
+# Triage dependabot PRs via opencode: SAFE auto-merges, NEEDS_REVIEW flagged,
+# UNSAFE closed. Mirrors NodeOps-app/createos/.github/workflows/oc-dependabot.yml.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  id-token: write
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: oc-dependabot-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  dependabot-handler:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: arc-runner-set
+    timeout-minutes: 15
+    steps:
+      - name: Label PR as dependabot + dependencies
+        uses: actions/github-script@v9
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const ensure = async (name, color, description) => {
+              try { await github.rest.issues.getLabel({ owner, repo, name }); }
+              catch (e) {
+                if (e.status === 404) {
+                  await github.rest.issues.createLabel({ owner, repo, name, color, description });
+                } else { throw e; }
+              }
+            };
+            await ensure("dependabot",   "0366d6", "Dependabot PR");
+            await ensure("dependencies", "0075ca", "Dependency update");
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number,
+              labels: ["dependabot", "dependencies"],
+            });
+
+      - uses: dependabot/fetch-metadata@v3
+        id: meta
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: true
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install prereqs
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun add -g @ast-grep/cli
+
+      - name: Run dependabot review
+        uses: anomalyco/opencode/github@latest
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          PACKAGE_ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          DEPENDENCY_NAMES: ${{ steps.meta.outputs.dependency-names }}
+          DEPENDENCY_TYPE: ${{ steps.meta.outputs.dependency-type }}
+        with:
+          use_github_token: "true"
+          model: openrouter/deepseek/deepseek-v4-pro
+          prompt: >
+            Dependabot opened a PR. Read $PR_NUMBER, $PR_TITLE,
+            $PACKAGE_ECOSYSTEM, $UPDATE_TYPE, $DEPENDENCY_TYPE, $DEPENDENCY_NAMES
+            from env. Inspect the diff (gh pr diff "$PR_NUMBER") and changelogs.
+
+            Classify into ONE bucket:
+
+            A. SAFE — patch/minor bump, dev dep, or github-actions ecosystem.
+               No breaking change indicators. Only lockfile / version / SHA pins changed.
+
+            B. NEEDS_REVIEW — major bump, runtime-critical dep, or changelog calls
+               out breaking changes.
+
+            C. UNSAFE — package deprecated, public advisory matches the new version,
+               or violates a pin comment in this repo.
+
+            Then act:
+
+            ### A. SAFE
+            1. Post a 1-3 line summary comment.
+            2. gh pr merge "$PR_NUMBER" --auto --squash --delete-branch
+            3. CI gates the actual merge.
+
+            ### B. NEEDS_REVIEW
+            1. gh label create dependabot:needs-review --color fbca04 --description "Manual review required" || true
+            2. Add the label.
+            3. Comment with changelog highlights, breaking changes, manual verification steps. No auto-merge.
+
+            ### C. UNSAFE
+            1. gh label create dependabot:blocked --color b60205 --description "Do not merge" || true
+            2. Add the label.
+            3. Comment with the exact reason and link the source.
+            4. gh pr close "$PR_NUMBER"
+
+            Finish with a single final line:
+            CONFIDENCE_SCORE: N/10

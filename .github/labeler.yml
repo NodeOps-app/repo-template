@@ -1,0 +1,59 @@
+# Path-based PR labels. Consumed by actions/labeler@v5.
+# Delete sections that don't apply to your project.
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+          - .pre-commit-config.yaml
+
+docker:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/Dockerfile"
+          - "**/Dockerfile.*"
+          - "**/*.Dockerfile"
+          - docker-compose*.yml
+          - docker-compose*.yaml
+          - .dockerignore
+
+go:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.go"
+          - go.mod
+          - go.sum
+          - .golangci.yml
+
+js:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.ts"
+          - "**/*.tsx"
+          - "**/*.js"
+          - "**/*.jsx"
+          - "**/*.mjs"
+          - package.json
+          - bun.lock
+          - tsconfig.json
+          - .oxlintrc.json
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - docs/**
+
+scripts:
+  - changed-files:
+      - any-glob-to-any-file:
+          - scripts/**
+          - "**/*.sh"
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*_test.go"
+          - "**/*.test.ts"
+          - "**/*.spec.ts"
+          - tests/**

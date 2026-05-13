@@ -1,0 +1,46 @@
+# Go
+/bin/
+/dist/
+*.test
+*.out
+coverage.txt
+vendor/
+
+# Node / TS / Bun
+node_modules/
+.next/
+.turbo/
+.vercel/
+dist/
+build/
+*.tsbuildinfo
+.bun/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.swo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tool / agent caches
+.opencode/
+.agents/
+.pi/
+.worktrees/
+
+# Claude Code: ship settings + hooks, ignore local overrides + state
+.claude/settings.local.json
+.claude/*.local.json
+.claude/state/
+.claude/cache/
+
+# Logs
+*.log

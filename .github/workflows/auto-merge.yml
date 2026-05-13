@@ -1,0 +1,26 @@
+name: auto-merge
+
+# Enables GitHub native auto-merge on PRs labeled `automerge`.
+# Required CI checks + reviews still gate the actual merge.
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable-auto-merge:
+    if: >
+      contains(github.event.pull_request.labels.*.name, 'automerge') &&
+      github.event.pull_request.draft == false
+    runs-on: arc-runner-set
+    timeout-minutes: 2
+    steps:
+      - name: enable auto-merge (squash)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash --delete-branch

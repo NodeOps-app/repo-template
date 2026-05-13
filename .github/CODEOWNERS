@@ -1,0 +1,33 @@
+# Default: at least one repo admin
+*                                   @ashwaq06 @pratikbin
+
+# CI / Docker / GitHub Actions
+/.github/                           @ashwaq06 @pratikbin
+/.github/workflows/                 @ashwaq06 @pratikbin
+Dockerfile                          @ashwaq06 @pratikbin
+docker-compose*.yml                 @ashwaq06 @pratikbin
+docker-compose*.yaml                @ashwaq06 @pratikbin
+*.Dockerfile                        @ashwaq06 @pratikbin
+/scripts/                           @ashwaq06 @pratikbin
+
+# Go sources
+*.go                                @bhautikchudasama @vaibhav @mukund
+go.mod                              @bhautikchudasama @vaibhav @mukund
+go.sum                              @bhautikchudasama @vaibhav @mukund
+.golangci.yml                       @bhautikchudasama @vaibhav @mukund
+
+# TS / JS sources
+*.ts                                @jdchudasasma @starc007
+*.tsx                               @jdchudasasma @starc007
+*.js                                @jdchudasasma @starc007
+*.jsx                               @jdchudasasma @starc007
+*.mjs                               @jdchudasasma @starc007
+package.json                        @jdchudasasma @starc007
+tsconfig.json                       @jdchudasasma @starc007
+.oxlintrc.json                      @jdchudasasma @starc007
+bun.lock                            @jdchudasasma @starc007
+
+# Python sources (kept in case the project adds Python)
+*.py                                @rahil
+pyproject.toml                      @rahil
+requirements*.txt                   @rahil
