@@ -15,7 +15,7 @@ jobs:
     runs-on: arc-runner-set
     timeout-minutes: 2
     steps:
-      - uses: actions/labeler@v5
+      - uses: actions/labeler@v6
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           configuration-path: .github/labeler.yml
